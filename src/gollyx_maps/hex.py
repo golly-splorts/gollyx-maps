@@ -70,6 +70,17 @@ FLYINGV_EXPRESSIONS = [
 ]
 FLYINGV_WIDTHS = [12, 16, 20]
 
+# Parallel band fills, each with the moduli p that gave long games with lead changes at 100 x 120
+# for band widths 16 and 20.
+PARALLEL_EXPRESSIONS = [
+    (_and, [13]),
+    (_xor, [13, 27]),
+    (_xor3, [19]),
+    (_hex_norm, [27]),
+    (_ring_and, [7, 13]),
+]
+PARALLEL_WIDTHS = [16, 20]
+
 
 def _axial(x, y):
     """Axial coordinates (q, r) of odd-r offset cell (x, y)."""
@@ -165,6 +176,32 @@ def abadcafe_twocolor(rows, columns, seed=None):
     return points_to_url(arm1, rows, columns), points_to_url(arm2, rows, columns)
 
 
+def deadbee5_twocolor(rows, columns, seed=None):
+    """
+    Two parallel bands on the hex lattice, both running up-right like Flying V arms: team 1's band
+    on the left, team 2's band 40 to 50 columns to its right, the pair centered on the board, each
+    filled with a Hellmath expression measured from its own bottom tip. Bands half a board apart
+    always tie, so the spacing stays under half a board, team 2's tip sits 2 rows above or below
+    team 1's tip, and each band loses 6 random cells.
+    """
+    if seed is not None:
+        random.seed(seed)
+    expression, moduli = random.choice(PARALLEL_EXPRESSIONS)
+    p = random.choice(moduli)
+    width = random.choice(PARALLEL_WIDTHS)
+    spacing = random.randint(40, 50)
+    tip_y = int(0.9 * rows) - random.randint(0, 4)
+    height = tip_y - int(0.1 * rows) - random.randint(0, 4)
+    x1 = columns // 2 - spacing // 2 - height // 4
+    band1 = _flyingv_arm(x1, tip_y, 1, width, height, expression, p, rows, columns)
+    tip2_y = tip_y + 2 * random.choice([-1, 1])
+    band2 = _flyingv_arm(x1 + spacing, tip2_y, 1, width, height, expression, p, rows, columns)
+    for band in (band1, band2):
+        for _ in range(min(6, len(band) // 4)):
+            band.pop(random.randrange(len(band)))
+    return points_to_url(band1, rows, columns), points_to_url(band2, rows, columns)
+
+
 # Hex Cup name -> the Star map whose cells it reuses, or the function that draws it on the hex lattice.
 # c0ffee draws the II and VI cups' Hellmath bitfield-expression map on hex cube coordinates.
 HEX_PATTERN_SOURCES = {
@@ -178,7 +215,7 @@ HEX_PATTERN_SOURCES = {
     "c0ffee": hellmath_twocolor,
     "deadc0de": "squarestar",
     "c0c0acafe": "evaporation",
-    "deadbee5": "flyingv1",
+    "deadbee5": deadbee5_twocolor,
     "cafefacade": "candychoochoo",
     "deadbea7": "denaturation",
     "c0deface": "gastank",
