@@ -81,10 +81,22 @@ PARALLEL_EXPRESSIONS = [
 ]
 PARALLEL_WIDTHS = [16, 20]
 
+# Diagonal comb sizes (spine length, tooth length) that gave long games with lead changes at
+# 100 x 120 with a 16-cell gap between facing tooth tips.
+COMB_SIZES = [(30, 6), (30, 10), (45, 6), (45, 10), (60, 6)]
+COMB_GAP = 16
+
 
 def _axial(x, y):
     """Axial coordinates (q, r) of odd-r offset cell (x, y)."""
     return x - (y - (y & 1)) // 2, y
+
+
+def _axial_to_offset(q, r, rows, columns):
+    """Odd-r offset cell (x, y) of axial (q, r), wrapped onto the torus."""
+    y = r % rows
+    q += (r - y) // 2
+    return (q + (y - (y & 1)) // 2) % columns, y
 
 
 def _cube_from_center(x, y, rows, columns):
@@ -176,6 +188,39 @@ def abadcafe_twocolor(rows, columns, seed=None):
     return points_to_url(arm1, rows, columns), points_to_url(arm2, rows, columns)
 
 
+def cafebabe_twocolor(rows, columns, seed=None):
+    """
+    A pair of fine combs on the hex lattice: each spine runs along the "\\" lattice line, and
+    single-width teeth on every other spine cell run along the "/" line toward the other comb, tip
+    to tip across a 16-cell gap. Each spine gets random bumps on its back, as in the Star combs map;
+    without the bumps the two combs are 180-degree rotations of each other and always tie.
+    """
+    if seed is not None:
+        random.seed(seed)
+    spine, teeth = random.choice(COMB_SIZES)
+    reach = 2 * teeth + COMB_GAP + 1
+    r1 = rows // 2 - spine // 2 + reach // 2
+    q1 = columns // 2 - reach // 2 - rows // 4
+    comb1, comb2 = [], []
+    for k in range(spine):
+        comb1.append((q1, r1 + k))
+        comb2.append((q1 + reach, r1 + k - reach))
+        if k % 2 == 0:
+            for j in range(1, teeth + 1):
+                comb1.append((q1 + j, r1 + k - j))
+                comb2.append((q1 + reach - j, r1 + k - reach + j))
+    for comb, spine_q, back_q, back_r in ((comb1, q1, -1, 1), (comb2, q1 + reach, 1, -1)):
+        bump_prob = random.randint(10, 50) / 100
+        for q, r in [cell for cell in comb if cell[0] == spine_q]:
+            if random.random() < bump_prob:
+                comb.append((q + back_q, r + back_r))
+    if random.random() < 0.5:
+        comb1, comb2 = comb2, comb1
+    s1 = points_to_url([_axial_to_offset(q, r, rows, columns) for q, r in comb1], rows, columns)
+    s2 = points_to_url([_axial_to_offset(q, r, rows, columns) for q, r in comb2], rows, columns)
+    return s1, s2
+
+
 def deadbee5_twocolor(rows, columns, seed=None):
     """
     Two parallel bands on the hex lattice, both running up-right like Flying V arms: team 1's band
@@ -206,7 +251,7 @@ def deadbee5_twocolor(rows, columns, seed=None):
 # c0ffee draws the II and VI cups' Hellmath bitfield-expression map on hex cube coordinates.
 HEX_PATTERN_SOURCES = {
     "deadbeef": "newyork",
-    "cafebabe": "random",
+    "cafebabe": cafebabe_twocolor,
     "baadf00d": "chicago",
     "badc0ffee": "faradaycage",
     "deadf00d": "stlouis",
