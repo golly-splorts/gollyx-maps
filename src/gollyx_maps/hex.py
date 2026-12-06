@@ -262,7 +262,7 @@ HEX_PATTERN_SOURCES = {
     "c0c0acafe": "evaporation",
     "deadbee5": deadbee5_twocolor,
     "cafefacade": "candychoochoo",
-    "deadbea7": "denaturation",
+    "deadbea7": "random",
     "c0deface": "gastank",
 }
 
