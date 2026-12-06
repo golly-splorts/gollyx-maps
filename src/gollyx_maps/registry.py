@@ -11,6 +11,7 @@ from .ii import get_ii_pattern_function_map
 from .vi import get_vi_pattern_function_map
 from .star_vii import get_star_vii_new_pattern_function_map
 from .star_ix import get_star_ix_new_pattern_function_map
+from .hex import get_hex_pattern_function_map
 
 
 # =============================================================================
@@ -80,6 +81,15 @@ LEGACY_CUPS = {
         "columns": 200,
         "cell_size": 4,
         "metadata_files": ["klein.json"],
+    },
+    "hex": {
+        "func": get_hex_pattern_function_map,
+        "type": "hex",
+        "zone_labels": False,
+        "rows": 100,
+        "columns": 120,
+        "cell_size": 6,
+        "metadata_files": ["hex.json"],
     },
 }
 

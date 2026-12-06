@@ -1,0 +1,92 @@
+[
+    {
+        "patternName": "deadbeef",
+        "mapName": "0x00DEADBEEF",
+        "mapDescription": "Sliced thin, New York deli style",
+        "mapStartSeason": 0
+    },
+    {
+        "patternName": "cafebabe",
+        "mapName": "0x00CAFEBABE",
+        "mapDescription": "Fine-tooth combs, teeth facing each other",
+        "mapStartSeason": 0
+    },
+    {
+        "patternName": "baadf00d",
+        "mapName": "0x00BAADF00D",
+        "mapDescription": "Sliced thick, Chicago deep dish style",
+        "mapStartSeason": 0
+    },
+    {
+        "patternName": "badc0ffee",
+        "mapName": "0x00BADC0FFEE",
+        "mapDescription": "Two mesh filters and a few stray grounds",
+        "mapStartSeason": 0
+    },
+    {
+        "patternName": "deadf00d",
+        "mapName": "0x00DEADF00D",
+        "mapDescription": "Cut in squares, St. Louis style",
+        "mapStartSeason": 0
+    },
+    {
+        "patternName": "cafed00d",
+        "mapName": "0x00CAFED00D",
+        "mapDescription": "Two combs laid flat, teeth askew",
+        "mapStartSeason": 0
+    },
+    {
+        "patternName": "abadcafe",
+        "mapName": "0x00ABADCAFE",
+        "mapDescription": "The Flying V, trimmed in lace",
+        "mapStartSeason": 0
+    },
+    {
+        "patternName": "c0ffee",
+        "mapName": "0x00C0FFEE",
+        "mapDescription": "Six-fold fractal latte art",
+        "mapStartSeason": 0
+    },
+    {
+        "patternName": "deadc0de",
+        "mapName": "0x00DEADC0DE",
+        "mapDescription": "Two squares adrift in a starfield",
+        "mapStartSeason": 0
+    },
+    {
+        "patternName": "c0c0acafe",
+        "mapName": "0x00C0C0ACAFE",
+        "mapDescription": "Steam curling off hot cocoa",
+        "mapStartSeason": 0
+    },
+    {
+        "patternName": "deadbee5",
+        "mapName": "0x00DEADBEE5",
+        "mapDescription": "Two strips of honeycomb, side by side",
+        "mapStartSeason": 0
+    },
+    {
+        "patternName": "cafefacade",
+        "mapName": "0x00CAFEFACADE",
+        "mapDescription": "String lights on a cafe facade",
+        "mapStartSeason": 0
+    },
+    {
+        "patternName": "deadbea7",
+        "mapName": "0x00DEADBEA7",
+        "mapDescription": "Static on a dead channel",
+        "mapStartSeason": 0
+    },
+    {
+        "patternName": "c0deface",
+        "mapName": "0x00C0DEFACE",
+        "mapDescription": "A shaken can, about to explode",
+        "mapStartSeason": 0
+    },
+    {
+        "patternName": "decaf",
+        "mapName": "0x00DECAF",
+        "mapDescription": "Two sugar cubes, half a board apart",
+        "mapStartSeason": 0
+    }
+]
