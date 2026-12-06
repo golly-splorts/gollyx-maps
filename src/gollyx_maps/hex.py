@@ -12,6 +12,43 @@ from .star_vii import STAR_STAMP_WIDTH, _faraday_fill_region, get_star_vii_new_p
 from .utils import points_to_url
 
 
+# Two-block pairings (block width, block height, columns past half a board, rows apart) that gave
+# games of 1,000+ generations with a winner and lead changes at 100 x 120. Offset blocks with an even
+# number of rows are symmetric under a half turn, so a pair of them always ties.
+BLOCK_PAIRINGS = [
+    (2, 3, 3, 0), (2, 3, 3, 4), (2, 3, 3, 10), (2, 3, 4, 10), (2, 3, 6, 4), (2, 3, 6, 10),
+    (2, 3, 9, 4), (2, 3, 9, 10), (2, 5, 3, 10), (2, 5, 4, 4), (2, 5, 6, 4), (2, 5, 9, 4),
+    (2, 5, 9, 10), (3, 3, 3, 4), (3, 3, 3, 10), (3, 3, 6, 4), (3, 3, 9, 0), (3, 3, 9, 10),
+    (3, 5, 3, 4), (3, 5, 6, 0), (3, 5, 6, 4), (3, 5, 9, 4), (3, 5, 9, 10), (4, 3, 3, 10),
+    (4, 3, 4, 0), (4, 3, 4, 4), (4, 3, 6, 4), (4, 3, 6, 10), (4, 3, 9, 0), (4, 3, 9, 4),
+    (4, 3, 9, 10), (4, 5, 3, 0), (4, 5, 4, 4), (4, 5, 4, 10), (4, 5, 6, 4), (4, 5, 6, 10),
+    (4, 5, 9, 0), (4, 5, 9, 4), (5, 3, 3, 4), (5, 3, 3, 10), (5, 3, 4, 4), (5, 3, 6, 4),
+    (5, 3, 6, 10), (5, 3, 9, 0), (5, 3, 9, 4), (5, 3, 9, 10), (5, 5, 3, 0), (5, 5, 3, 4),
+    (5, 5, 3, 10), (5, 5, 4, 10), (5, 5, 6, 4), (5, 5, 6, 10), (5, 5, 9, 4), (5, 5, 9, 10),
+]
+
+
+def decaf_twocolor(rows, columns, seed=None):
+    """
+    Two offset blocks of the same size, one per team on opposite halves of the board, placed by a
+    pairing from BLOCK_PAIRINGS: the second block sits half a board plus a few columns, and some rows,
+    away from the first. Random signs on the two offsets swap the teams or mirror the map.
+    """
+    if seed is not None:
+        random.seed(seed)
+    w, h, dx, dy = random.choice(BLOCK_PAIRINGS)
+    half = columns // 2
+    x1 = random.randint(3, half - 15)
+    y1 = random.randint(12, rows - 17)
+    x2 = x1 + half + dx * random.choice([-1, 1])
+    y2 = y1 + dy * random.choice([-1, 1])
+
+    def block(x0, y0):
+        return [((x0 + i) % columns, (y0 + j) % rows) for i in range(w) for j in range(h)]
+
+    return points_to_url(block(x1, y1), rows, columns), points_to_url(block(x2, y2), rows, columns)
+
+
 def _is_prime(n):
     if n in (2, 3):
         return True
@@ -327,6 +364,7 @@ HEX_PATTERN_SOURCES = {
     "cafefacade": "candychoochoo",
     "deadbea7": "random",
     "c0deface": "gastank",
+    "decaf": decaf_twocolor,
 }
 
 HEX_PATTERNS = list(HEX_PATTERN_SOURCES)

@@ -82,5 +82,11 @@
         "mapName": "0xC0DEFACE",
         "mapDescription": "An exploding tank seeded with random alive cells",
         "mapStartSeason": 0
+    },
+    {
+        "patternName": "decaf",
+        "mapName": "0xDECAF",
+        "mapDescription": "Two matching blocks, 2 to 5 cells wide and 3 or 5 rows tall, seeded on opposite halves of the board",
+        "mapStartSeason": 0
     }
 ]
