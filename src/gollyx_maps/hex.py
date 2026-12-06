@@ -1,14 +1,111 @@
 """
-Hex Cup maps: Star VIII maps that give long Hex Cup games, with live starting cells only.
+Hex Cup maps, with live starting cells only: Star VIII maps that give long Hex Cup games, plus maps
+drawn on the hex lattice.
 
 The Hex Cup rule data run (hex-data/report.md in gollyx-pelican) kept these maps under B23/S23/C14
 at 120 x 100: at least six of ten versions ran 1,000 generations or more, with lead changes.
 """
+import random
+
 from .star import get_star_pattern_function_map
 from .star_vii import get_star_vii_new_pattern_function_map
+from .utils import points_to_url
 
 
-# Hex Cup name -> the Star map whose cells it reuses.
+def _is_prime(n):
+    if n in (2, 3):
+        return True
+    if n < 2 or n % 2 == 0 or n % 3 == 0:
+        return False
+    f = 5
+    while f * f <= n:
+        if n % f == 0 or n % (f + 2) == 0:
+            return False
+        f += 6
+    return True
+
+
+# Bitfield expressions of a <= b <= c, a cell's sorted absolute cube coordinates from a center cell.
+def _and(a, b, c):
+    return a & b
+
+
+def _squares_and(a, b, c):
+    return (a * a) & (b * b)
+
+
+def _xor3(a, b, c):
+    return a ^ b ^ c
+
+
+def _hex_norm(a, b, c):
+    return a * a + a * b + b * b
+
+
+def _ring_and(a, b, c):
+    return c & (a * b)
+
+
+# Hellmath expressions, each with the moduli p that gave long games with lead changes at 100 x 120.
+HELLMATH_EXPRESSIONS = [
+    (_and, [11, 13, 27, 32, 37]),
+    (_squares_and, [7, 13, 23, 25, 27, 37, 47, 99]),
+    (_xor3, [19, 23, 27, 37, 57]),
+    (_hex_norm, [27, 37]),
+    (_ring_and, [7, 13, 47]),
+]
+
+
+def _axial(x, y):
+    """Axial coordinates (q, r) of odd-r offset cell (x, y)."""
+    return x - (y - (y & 1)) // 2, y
+
+
+def _cube_from_center(x, y, rows, columns):
+    """
+    Cube coordinates (q, r, s) of odd-r offset cell (x, y), measured from the board center to the
+    nearest torus copy of the cell (hex distance), so patterns meet the wraparound at hexagonal seams.
+    """
+    qc, rc = _axial(columns // 2, rows // 2)
+    q0, r0 = _axial(x, y)
+    best = None
+    for k1 in (-1, 0, 1):
+        for k2 in (-1, 0, 1):
+            q = q0 - qc + k1 * columns - k2 * (rows // 2)
+            r = r0 - rc + k2 * rows
+            d = max(abs(q), abs(r), abs(q + r))
+            if best is None or d < best[0]:
+                best = (d, q, r)
+    _, q, r = best
+    return q, r, -q - r
+
+
+def hellmath_twocolor(rows, columns, seed=None):
+    """
+    Hellmath on hex coordinates: a cell is live when a bitfield expression of its absolute cube
+    coordinates from the board center, mod p, is prime. The expressions are symmetric in the three
+    coordinates, so each map has the hex grid's six-fold symmetry. Live cells go to the teams in a
+    shuffled 1, 2, 2, 1 order.
+    """
+    if seed is not None:
+        random.seed(seed)
+    expression, moduli = random.choice(HELLMATH_EXPRESSIONS)
+    p = random.choice(moduli)
+    live = []
+    for y in range(rows):
+        for x in range(columns):
+            a, b, c = sorted(abs(v) for v in _cube_from_center(x, y, rows, columns))
+            if _is_prime(expression(a, b, c) % p):
+                live.append((x, y))
+    random.shuffle(live)
+    team_order = [1, 2, 2, 1]
+    s1 = [pt for i, pt in enumerate(live) if team_order[i % 4] == 1]
+    s2 = [pt for i, pt in enumerate(live) if team_order[i % 4] == 2]
+    return points_to_url(s1, rows, columns), points_to_url(s2, rows, columns)
+
+
+# Hex Cup name -> the Star map whose cells it reuses, or the function that draws it on the hex lattice.
+# c0ffee draws the II and VI cups' Hellmath bitfield-expression map on hex cube coordinates.
 HEX_PATTERN_SOURCES = {
     "deadbeef": "newyork",
     "cafebabe": "random",
@@ -17,7 +114,7 @@ HEX_PATTERN_SOURCES = {
     "deadf00d": "stlouis",
     "cafed00d": "chicago",
     "abadcafe": "flyingv2",
-    "c0ffee": "kitchensink",
+    "c0ffee": hellmath_twocolor,
     "fee1dead": "ricepudding",
     "deadc0de": "squarestar",
     "c0c0acafe": "evaporation",
@@ -45,4 +142,7 @@ def get_hex_pattern_function_map():
     star_maps = {}
     star_maps.update(get_star_vii_new_pattern_function_map())
     star_maps.update(get_star_pattern_function_map())
-    return {name: _live_cells_only(star_maps[source]) for name, source in HEX_PATTERN_SOURCES.items()}
+    return {
+        name: source if callable(source) else _live_cells_only(star_maps[source])
+        for name, source in HEX_PATTERN_SOURCES.items()
+    }
