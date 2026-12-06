@@ -207,10 +207,10 @@ def deadbee5_twocolor(rows, columns, seed=None):
 HEX_PATTERN_SOURCES = {
     "deadbeef": "newyork",
     "cafebabe": "random",
-    "baadf00d": "combs",
+    "baadf00d": "chicago",
     "badc0ffee": "faradaycage",
     "deadf00d": "stlouis",
-    "cafed00d": "chicago",
+    "cafed00d": "combs",
     "abadcafe": abadcafe_twocolor,
     "c0ffee": hellmath_twocolor,
     "deadc0de": "squarestar",
