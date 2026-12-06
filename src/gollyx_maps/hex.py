@@ -30,6 +30,10 @@ def _and(a, b, c):
     return a & b
 
 
+def _xor(a, b, c):
+    return a ^ b
+
+
 def _squares_and(a, b, c):
     return (a * a) & (b * b)
 
@@ -54,6 +58,17 @@ HELLMATH_EXPRESSIONS = [
     (_hex_norm, [27, 37]),
     (_ring_and, [7, 13, 47]),
 ]
+
+# Flying V arm fills, each with the moduli p that gave long games with lead changes at 100 x 120
+# for arm widths 12, 16, and 20.
+FLYINGV_EXPRESSIONS = [
+    (_and, [13]),
+    (_xor, [13, 27]),
+    (_xor3, [19]),
+    (_hex_norm, [27, 37]),
+    (_ring_and, [7, 13]),
+]
+FLYINGV_WIDTHS = [12, 16, 20]
 
 
 def _axial(x, y):
@@ -104,6 +119,52 @@ def hellmath_twocolor(rows, columns, seed=None):
     return points_to_url(s1, rows, columns), points_to_url(s2, rows, columns)
 
 
+def _flyingv_arm(tip_x, tip_y, side, width, height, expression, p, rows, columns):
+    """
+    Live cells of one Flying V arm: a band `width` lattice steps across that runs `height` rows up
+    from the tip cell along a 60-degree lattice line, up-left for side -1 and up-right for side 1.
+    A cell is live when the expression of its absolute cube coordinates from the tip, mod p, is prime.
+    """
+    qt, rt = _axial(tip_x, tip_y)
+    lo = -(width // 2)
+    cells = []
+    for y in range(max(0, tip_y - height), min(rows, tip_y + 1)):
+        for x in range(columns):
+            q0, r0 = _axial(x, y)
+            q, r = q0 - qt, r0 - rt
+            s = -q - r
+            across = q if side < 0 else s
+            if not lo <= across < lo + width or side * (q - s) <= 0:
+                continue
+            a, b, c = sorted((abs(q), abs(r), abs(s)))
+            if _is_prime(expression(a, b, c) % p):
+                cells.append((x, y))
+    return cells
+
+
+def abadcafe_twocolor(rows, columns, seed=None):
+    """
+    The Flying V on the hex lattice: team 1's arm runs up-left and team 2's arm runs up-right from
+    tips 6 columns apart, each filled with a Hellmath expression measured from its own tip. Exact
+    mirror-image arms always tie, so team 2's tip sits 2 rows above or below team 1's tip and each
+    arm loses 6 random cells.
+    """
+    if seed is not None:
+        random.seed(seed)
+    expression, moduli = random.choice(FLYINGV_EXPRESSIONS)
+    p = random.choice(moduli)
+    width = random.choice(FLYINGV_WIDTHS)
+    tip_y = int(0.9 * rows) - random.randint(0, 4)
+    height = tip_y - int(0.1 * rows) - random.randint(0, 4)
+    cx = columns // 2
+    arm1 = _flyingv_arm(cx - 3, tip_y, -1, width, height, expression, p, rows, columns)
+    arm2 = _flyingv_arm(cx + 3, tip_y + 2 * random.choice([-1, 1]), 1, width, height, expression, p, rows, columns)
+    for arm in (arm1, arm2):
+        for _ in range(min(6, len(arm) // 4)):
+            arm.pop(random.randrange(len(arm)))
+    return points_to_url(arm1, rows, columns), points_to_url(arm2, rows, columns)
+
+
 # Hex Cup name -> the Star map whose cells it reuses, or the function that draws it on the hex lattice.
 # c0ffee draws the II and VI cups' Hellmath bitfield-expression map on hex cube coordinates.
 HEX_PATTERN_SOURCES = {
@@ -113,7 +174,7 @@ HEX_PATTERN_SOURCES = {
     "badc0ffee": "faradaycage",
     "deadf00d": "stlouis",
     "cafed00d": "chicago",
-    "abadcafe": "flyingv2",
+    "abadcafe": abadcafe_twocolor,
     "c0ffee": hellmath_twocolor,
     "deadc0de": "squarestar",
     "c0c0acafe": "evaporation",
