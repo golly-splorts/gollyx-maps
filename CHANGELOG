@@ -1,5 +1,11 @@
 gollyx-maps:
 
+Version 814:
+
+* Welcome to the Hex Cup! 15 maps for the hexagonal grid, B23/S23/C14 at 100 x 120, live starting cells only
+* Maps drawn on the hex lattice: 0x00C0FFEE (Hellmath on hex cube coordinates), 0x00ABADCAFE (Flying V), 0x00DEADBEE5 (two parallel bands), 0x00CAFEBABE (diagonal combs), 0x00BADC0FFEE (Faraday cages with active polyhex strays), 0x00DECAF (two matching blocks)
+* The other nine Hex Cup maps reuse Star VIII maps
+
 Version 812:
 
 * Cup ix and star-ix and later default to 240x360 boards at cell size 2
