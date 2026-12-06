@@ -8,7 +8,7 @@ at 120 x 100: at least six of ten versions ran 1,000 generations or more, with l
 import random
 
 from .star import get_star_pattern_function_map
-from .star_vii import get_star_vii_new_pattern_function_map
+from .star_vii import STAR_STAMP_WIDTH, _faraday_fill_region, get_star_vii_new_pattern_function_map
 from .utils import points_to_url
 
 
@@ -221,6 +221,69 @@ def cafebabe_twocolor(rows, columns, seed=None):
     return s1, s2
 
 
+# Polyhexes (axial offsets) that stay active alone under B23/S23/C14: the 3-cell line and triangle,
+# two 4-cell shapes that burst and die out, and the 4-cell line, hook, and rhombus, which run on.
+ACTIVE_POLYHEXES = [
+    ((0, 0), (0, 1), (0, 2)),
+    ((0, 0), (0, 1), (1, 0)),
+    ((0, 0), (0, 1), (0, 2), (1, 0)),
+    ((0, 0), (0, 1), (1, 1), (2, 0)),
+    ((0, 0), (0, 1), (0, 2), (0, 3)),
+    ((0, 0), (0, 1), (0, 2), (1, 2)),
+    ((0, 0), (0, 1), (1, 0), (1, 1)),
+]
+HEX_DIRECTIONS = [(1, 0), (-1, 0), (0, 1), (0, -1), (1, -1), (-1, 1)]
+
+
+def _random_orientation(shape):
+    """The shape turned a random multiple of 60 degrees and mirrored half the time (axial coordinates)."""
+    cells = [(r, q) for q, r in shape] if random.random() < 0.5 else list(shape)
+    for _ in range(random.randrange(6)):
+        cells = [(-r, q + r) for q, r in cells]
+    return cells
+
+
+def badc0ffee_twocolor(rows, columns, seed=None):
+    """
+    The Star VII Faraday cage map on the hex grid: the board is cut into an N x N grid of squares
+    (N from 7 to 10), each team fills one square with plus-shaped stamps, and both teams get the same
+    2 to 4 active 3- and 4-cell polyhexes, turned at random and scattered over the other squares with
+    at least one empty cell around each.
+    """
+    if seed is not None:
+        random.seed(seed)
+    n = random.choice(range(7, 11))
+    xs = [i * (columns // n) for i in range(n)] + [columns]
+    ys = [j * (rows // n) for j in range(n)] + [rows]
+    squares = [
+        (xs[i], ys[j], xs[i + 1], ys[j + 1])
+        for j in range(n) for i in range(n)
+        if xs[i + 1] - xs[i] >= STAR_STAMP_WIDTH and ys[j + 1] - ys[j] >= STAR_STAMP_WIDTH
+    ]
+    cage1, cage2 = random.sample(squares, 2)
+    team1, team2 = set(), set()
+    _faraday_fill_region(team1, cage1, rows, columns)
+    _faraday_fill_region(team2, cage2, rows, columns)
+    others = [sq for sq in squares if sq not in (cage1, cage2)]
+    strays = [random.choice(ACTIVE_POLYHEXES) for _ in range(random.randint(2, 4))]
+    for team in (team1, team2):
+        for shape in strays:
+            for _ in range(200):
+                x0, y0, x1, y1 = random.choice(others)
+                qa, ra = _axial(random.randrange(x0, x1), random.randrange(y0, y1))
+                shape_cells = [(qa + q, ra + r) for q, r in _random_orientation(shape)]
+                if not all(0 <= r < rows and 0 <= q + (r - (r & 1)) // 2 < columns for q, r in shape_cells):
+                    continue
+                halo = {
+                    _axial_to_offset(q + dq, r + dr, rows, columns)
+                    for q, r in shape_cells for dq, dr in [(0, 0)] + HEX_DIRECTIONS
+                }
+                if not halo & (team1 | team2):
+                    team.update(_axial_to_offset(q, r, rows, columns) for q, r in shape_cells)
+                    break
+    return points_to_url(sorted(team1), rows, columns), points_to_url(sorted(team2), rows, columns)
+
+
 def deadbee5_twocolor(rows, columns, seed=None):
     """
     Two parallel bands on the hex lattice, both running up-right like Flying V arms: team 1's band
@@ -253,7 +316,7 @@ HEX_PATTERN_SOURCES = {
     "deadbeef": "newyork",
     "cafebabe": cafebabe_twocolor,
     "baadf00d": "chicago",
-    "badc0ffee": "faradaycage",
+    "badc0ffee": badc0ffee_twocolor,
     "deadf00d": "stlouis",
     "cafed00d": "combs",
     "abadcafe": abadcafe_twocolor,
