@@ -29,10 +29,10 @@ class HexMapsTest(unittest.TestCase):
                     self.assertEqual((m["rows"], m["columns"], m["cellSize"]), (100, 120, 6))
 
     def test_seeded(self):
-        a = get_map_realization("hex", "combs", 100, 120, seed=10)
-        b = get_map_realization("hex", "combs", 100, 120, seed=10)
+        a = get_map_realization("hex", "baadf00d", 100, 120, seed=10)
+        b = get_map_realization("hex", "baadf00d", 100, 120, seed=10)
         self.assertEqual(a["initialConditions1"], b["initialConditions1"])
 
     def test_odd_rows(self):
         with self.assertRaises(GollyXMapsError):
-            get_map_realization("hex", "chicago", 99, 120)
+            get_map_realization("hex", "cafed00d", 99, 120)

@@ -8,11 +8,26 @@ from .star import get_star_pattern_function_map
 from .star_vii import get_star_vii_new_pattern_function_map
 
 
-HEX_PATTERNS = [
-    "newyork", "random", "combs", "faradaycage", "stlouis",
-    "chicago", "flyingv2", "kitchensink", "ricepudding", "squarestar",
-    "evaporation", "flyingv1", "candychoochoo", "denaturation", "gastank",
-]
+# Hex Cup name -> the Star map whose cells it reuses.
+HEX_PATTERN_SOURCES = {
+    "deadbeef": "newyork",
+    "cafebabe": "random",
+    "baadf00d": "combs",
+    "badc0ffee": "faradaycage",
+    "deadf00d": "stlouis",
+    "cafed00d": "chicago",
+    "abadcafe": "flyingv2",
+    "c0ffee": "kitchensink",
+    "fee1dead": "ricepudding",
+    "deadc0de": "squarestar",
+    "c0c0acafe": "evaporation",
+    "deadbee5": "flyingv1",
+    "cafefacade": "candychoochoo",
+    "deadbea7": "denaturation",
+    "c0deface": "gastank",
+}
+
+HEX_PATTERNS = list(HEX_PATTERN_SOURCES)
 
 
 def _live_cells_only(func):
@@ -30,4 +45,4 @@ def get_hex_pattern_function_map():
     star_maps = {}
     star_maps.update(get_star_vii_new_pattern_function_map())
     star_maps.update(get_star_pattern_function_map())
-    return {name: _live_cells_only(star_maps[name]) for name in HEX_PATTERNS}
+    return {name: _live_cells_only(star_maps[source]) for name, source in HEX_PATTERN_SOURCES.items()}
