@@ -48,12 +48,6 @@
         "mapStartSeason": 0
     },
     {
-        "patternName": "fee1dead",
-        "mapName": "0xFEE1DEAD",
-        "mapDescription": "Spaceship-making orbiters face off",
-        "mapStartSeason": 0
-    },
-    {
         "patternName": "deadc0de",
         "mapName": "0xDEADC0DE",
         "mapDescription": "A double-square methuselah explodes into a starfield",

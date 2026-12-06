@@ -115,7 +115,6 @@ HEX_PATTERN_SOURCES = {
     "cafed00d": "chicago",
     "abadcafe": "flyingv2",
     "c0ffee": hellmath_twocolor,
-    "fee1dead": "ricepudding",
     "deadc0de": "squarestar",
     "c0c0acafe": "evaporation",
     "deadbee5": "flyingv1",
