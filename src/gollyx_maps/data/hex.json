@@ -1,92 +1,92 @@
 [
     {
         "patternName": "deadbeef",
-        "mapName": "0xDEADBEEF",
-        "mapDescription": "New York style slices",
+        "mapName": "0x00DEADBEEF",
+        "mapDescription": "Sliced thin, New York deli style",
         "mapStartSeason": 0
     },
     {
         "patternName": "cafebabe",
-        "mapName": "0xCAFEBABE",
-        "mapDescription": "A pair of fine combs on the diagonal, teeth facing each other",
+        "mapName": "0x00CAFEBABE",
+        "mapDescription": "Fine-tooth combs, teeth facing each other",
         "mapStartSeason": 0
     },
     {
         "patternName": "baadf00d",
-        "mapName": "0xBAADF00D",
-        "mapDescription": "Chicago style slices",
+        "mapName": "0x00BAADF00D",
+        "mapDescription": "Sliced thick, Chicago deep dish style",
         "mapStartSeason": 0
     },
     {
         "patternName": "badc0ffee",
-        "mapName": "0xBADC0FFEE",
-        "mapDescription": "Faraday cage of a grid",
+        "mapName": "0x00BADC0FFEE",
+        "mapDescription": "Two mesh filters and a few stray grounds",
         "mapStartSeason": 0
     },
     {
         "patternName": "deadf00d",
-        "mapName": "0xDEADF00D",
-        "mapDescription": "St. Louis style slices",
+        "mapName": "0x00DEADF00D",
+        "mapDescription": "Cut in squares, St. Louis style",
         "mapStartSeason": 0
     },
     {
         "patternName": "cafed00d",
-        "mapName": "0xCAFED00D",
-        "mapDescription": "A pair of fine combs",
+        "mapName": "0x00CAFED00D",
+        "mapDescription": "Two combs laid flat, teeth askew",
         "mapStartSeason": 0
     },
     {
         "patternName": "abadcafe",
-        "mapName": "0xABADCAFE",
-        "mapDescription": "The Flying V on the hex lattice, with arms filled from Hellmath expressions",
+        "mapName": "0x00ABADCAFE",
+        "mapDescription": "The Flying V, trimmed in lace",
         "mapStartSeason": 0
     },
     {
         "patternName": "c0ffee",
-        "mapName": "0xC0FFEE",
-        "mapDescription": "Six-fold symmetric patterns from bitfield expressions of hex cube coordinates",
+        "mapName": "0x00C0FFEE",
+        "mapDescription": "Six-fold fractal latte art",
         "mapStartSeason": 0
     },
     {
         "patternName": "deadc0de",
-        "mapName": "0xDEADC0DE",
-        "mapDescription": "A double-square methuselah explodes into a starfield",
+        "mapName": "0x00DEADC0DE",
+        "mapDescription": "Two squares adrift in a starfield",
         "mapStartSeason": 0
     },
     {
         "patternName": "c0c0acafe",
-        "mapName": "0xC0C0ACAFE",
-        "mapDescription": "Methuselahs trapped between evaporating walls",
+        "mapName": "0x00C0C0ACAFE",
+        "mapDescription": "Steam curling off hot cocoa",
         "mapStartSeason": 0
     },
     {
         "patternName": "deadbee5",
-        "mapName": "0xDEADBEE5",
-        "mapDescription": "Two parallel bands on the hex lattice, filled from Hellmath expressions",
+        "mapName": "0x00DEADBEE5",
+        "mapDescription": "Two strips of honeycomb, side by side",
         "mapStartSeason": 0
     },
     {
         "patternName": "cafefacade",
-        "mapName": "0xCAFEFACADE",
-        "mapDescription": "A single alternating-color railroad track",
+        "mapName": "0x00CAFEFACADE",
+        "mapDescription": "String lights on a cafe facade",
         "mapStartSeason": 0
     },
     {
         "patternName": "deadbea7",
-        "mapName": "0xDEADBEA7",
-        "mapDescription": "A completely random split",
+        "mapName": "0x00DEADBEA7",
+        "mapDescription": "Static on a dead channel",
         "mapStartSeason": 0
     },
     {
         "patternName": "c0deface",
-        "mapName": "0xC0DEFACE",
-        "mapDescription": "An exploding tank seeded with random alive cells",
+        "mapName": "0x00C0DEFACE",
+        "mapDescription": "A shaken can, about to explode",
         "mapStartSeason": 0
     },
     {
         "patternName": "decaf",
-        "mapName": "0xDECAF",
-        "mapDescription": "Two matching blocks, 2 to 5 cells wide and 3 or 5 rows tall, seeded on opposite halves of the board",
+        "mapName": "0x00DECAF",
+        "mapDescription": "Two sugar cubes, half a board apart",
         "mapStartSeason": 0
     }
 ]
