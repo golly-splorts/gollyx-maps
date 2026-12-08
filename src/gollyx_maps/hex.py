@@ -91,10 +91,12 @@ def _ring_and(a, b, c):
 HELLMATH_EXPRESSIONS = [
     (_and, [11, 13, 27, 32, 37]),
     (_squares_and, [7, 13, 23, 25, 27, 37, 47, 99]),
-    (_xor3, [19, 23, 27, 37, 57]),
+    (_xor3, [27, 37, 57]),
     (_hex_norm, [27, 37]),
     (_ring_and, [7, 13, 47]),
 ]
+# Cells switched off on each team of a Hellmath map, chosen at random to break the pattern's symmetry.
+HELLMATH_HOLES = (5, 10)
 
 # Flying V arm fills, each with the moduli p that gave long games with lead changes at 100 x 120
 # for arm widths 12, 16, and 20.
@@ -159,8 +161,9 @@ def hellmath_twocolor(rows, columns, seed=None):
     """
     Hellmath on hex coordinates: a cell is live when a bitfield expression of its absolute cube
     coordinates from the board center, mod p, is prime. The expressions are symmetric in the three
-    coordinates, so each map has the hex grid's six-fold symmetry. Live cells go to the teams in a
-    shuffled 1, 2, 2, 1 order.
+    coordinates, so the pattern has the hex grid's six-fold symmetry. Live cells go to the teams in a
+    shuffled 1, 2, 2, 1 order, then each team loses the same random number of random cells
+    (HELLMATH_HOLES), which breaks the symmetry and keeps the team counts.
     """
     if seed is not None:
         random.seed(seed)
@@ -176,6 +179,8 @@ def hellmath_twocolor(rows, columns, seed=None):
     team_order = [1, 2, 2, 1]
     s1 = [pt for i, pt in enumerate(live) if team_order[i % 4] == 1]
     s2 = [pt for i, pt in enumerate(live) if team_order[i % 4] == 2]
+    holes = random.randint(*HELLMATH_HOLES)
+    s1, s2 = s1[holes:], s2[holes:]
     return points_to_url(s1, rows, columns), points_to_url(s2, rows, columns)
 
 
