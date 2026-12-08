@@ -1,5 +1,10 @@
 gollyx-maps:
 
+Version 814.1:
+
+* 0x00C0FFEE switches off the same random number of cells (5 to 10) on each team, which breaks the Hellmath pattern's six-fold symmetry and lets most games settle before the generation cap
+* 0x00C0FFEE no longer draws the xor3 expression with moduli 19 and 23
+
 Version 814:
 
 * Welcome to the Hex Cup! 15 maps for the hexagonal grid, B23/S23/C14 at 100 x 120, live starting cells only
