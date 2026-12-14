@@ -1,0 +1,92 @@
+[
+    {
+        "patternName": "brilliant",
+        "mapName": "Brilliant",
+        "mapDescription": "A plate with small squares and fast coverage",
+        "mapStartSeason": 0
+    },
+    {
+        "patternName": "princess",
+        "mapName": "Princess",
+        "mapDescription": "Squares sliced thin, New York style",
+        "mapStartSeason": 0
+    },
+    {
+        "patternName": "marquise",
+        "mapName": "Marquise",
+        "mapDescription": "The Flying V, pointed at both ends",
+        "mapStartSeason": 0
+    },
+    {
+        "patternName": "pear",
+        "mapName": "Pear",
+        "mapDescription": "The Flying V, one point and one round end",
+        "mapStartSeason": 0
+    },
+    {
+        "patternName": "oval",
+        "mapName": "Oval",
+        "mapDescription": "An exploding tank seeded with random alive cells",
+        "mapStartSeason": 0
+    },
+    {
+        "patternName": "emerald",
+        "mapName": "Emerald",
+        "mapDescription": "Ladder rectangles with methuselahs, step cut",
+        "mapStartSeason": 0
+    },
+    {
+        "patternName": "cushion",
+        "mapName": "Cushion",
+        "mapDescription": "A plate with fruity color combos and fast coverage",
+        "mapStartSeason": 0
+    },
+    {
+        "patternName": "asscher",
+        "mapName": "Asscher",
+        "mapDescription": "A double-square methuselah explodes into a starfield",
+        "mapStartSeason": 0
+    },
+    {
+        "patternName": "radiant",
+        "mapName": "Radiant",
+        "mapDescription": "An exploding tank with rusty insides",
+        "mapStartSeason": 0
+    },
+    {
+        "patternName": "briolette",
+        "mapName": "Briolette",
+        "mapDescription": "Two railroads forming space filling curves",
+        "mapStartSeason": 0
+    },
+    {
+        "patternName": "heart",
+        "mapName": "Heart",
+        "mapDescription": "A horse structure with satellite orbiters",
+        "mapStartSeason": 0
+    },
+    {
+        "patternName": "trillion",
+        "mapName": "Trillion",
+        "mapDescription": "Two big triangles facing each other across the board",
+        "mapStartSeason": 0
+    },
+    {
+        "patternName": "rose",
+        "mapName": "Rose",
+        "mapDescription": "Six triangle petals around a point, the teams in alternate petals",
+        "mapStartSeason": 0
+    },
+    {
+        "patternName": "baguette",
+        "mapName": "Baguette",
+        "mapDescription": "Four long bars stacked across the middle, alternating teams",
+        "mapStartSeason": 0
+    },
+    {
+        "patternName": "oldmine",
+        "mapName": "Old Mine",
+        "mapDescription": "A scatter of small solid triangles on each half",
+        "mapStartSeason": 0
+    }
+]

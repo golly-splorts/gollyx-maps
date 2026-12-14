@@ -19,7 +19,7 @@ from .error import GollyXMapsError
 from .dragon import get_dragon_pattern_function_map, MAX_PARTS
 from . import registry
 
-# Draws of a hex map before giving up on a version with both teams present
+# Draws of a hex or diamond map before giving up on a version with both teams present
 HEX_DRAWS = 20
 
 
@@ -95,6 +95,10 @@ def get_map_realization(cup, patternname, rows=None, columns=None, cell_size=Non
     # Handle the Hex Cup
     if cm.type == "hex":
         return get_hex_realization(cm, patternname, rows, columns, cell_size, seed=seed)
+
+    # Handle the Diamond Cup
+    if cm.type == "diamond":
+        return get_diamond_realization(cm, patternname, rows, columns, cell_size, seed=seed)
 
     # Standard type
 
@@ -218,6 +222,42 @@ def get_hex_realization(cm, patternname, rows=None, columns=None, cell_size=None
             break
     else:
         raise GollyXMapsError(f"Hex map {patternname} drew no version with both teams in {HEX_DRAWS} draws at {rows} x {columns}")
+
+    mapdat["initialConditions1"] = s1
+    mapdat["initialConditions2"] = s2
+    mapdat["url"] = f"?s1={s1}&s2={s2}"
+    mapdat["rows"] = rows
+    mapdat["columns"] = columns
+    mapdat["cellSize"] = cell_size if cell_size is not None else cm.default_cell_size
+
+    return remove_extra_map_keys(mapdat)
+
+
+def get_diamond_realization(cm, patternname, rows=None, columns=None, cell_size=None, seed=None):
+    """
+    Assemble Diamond Map: live cells only, on even numbers of rows and columns (triangles alternate up and
+    down along both, so both wraps need even counts). A version with no cells for a team is drawn again,
+    with seed + 1, seed + 2, ... when a seed is given, and so is one whose Star map function raises IndexError.
+    """
+    if rows is None and columns is None:
+        rows = cm.default_rows
+        columns = cm.default_columns
+    for name, n in (("rows", rows), ("columns", columns)):
+        if n < 2 or n % 2 != 0:
+            raise GollyXMapsError(f"Diamond maps need an even number of {name} (at least 2), got {n}")
+
+    mapdat = get_map_metadata_from_cup_maps(cm, patternname, zone_labels=False)
+
+    for attempt in range(HEX_DRAWS):
+        draw_seed = None if seed is None else seed + attempt
+        try:
+            s1, s2 = render_map(cm, patternname, rows, columns, seed=draw_seed)
+        except IndexError:
+            continue
+        if s1 != "[]" and s2 != "[]":
+            break
+    else:
+        raise GollyXMapsError(f"Diamond map {patternname} drew no version with both teams in {HEX_DRAWS} draws at {rows} x {columns}")
 
     mapdat["initialConditions1"] = s1
     mapdat["initialConditions2"] = s2
