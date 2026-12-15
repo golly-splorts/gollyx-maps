@@ -1,21 +1,20 @@
 """
-Diamond Cup maps, with live starting cells only: Star VIII maps that give long Diamond Cup games, plus maps
-drawn on the triangle lattice.
+Diamond Cup maps: three teams, live starting cells only, drawn on the triangle lattice with three-fold symmetry.
 
-The Diamond Cup rule data run (diamond-data/report.md in gollyx-pelican) kept these Star VIII maps under
-B34/S234/C4 at 168 x 66: 80% or more of ten versions stopped by themselves at generation 2,000 or later
-without a tie, and none was a shutout before generation 300.
+Each map draws one region for team 1 and copies it for teams 2 and 3, either turned 120 and 240 degrees about a
+lattice vertex near the middle of the board, or moved one and two thirds of the way across it. Every team fills
+its own region at random, so no two teams start with the same cells.
 
 Cells are triangles: cell (x, y) is column x of row y and points up when x + y is even. A big up triangle of
 side n with its apex cell at (cx, y0) covers columns cx - k to cx + k of row y0 + k, for k = 0 to n - 1.
 """
-import json
 import math
 import random
 
-from .star import get_star_pattern_function_map
-from .star_vii import get_star_vii_new_pattern_function_map
 from .utils import points_to_url
+
+SQRT3 = math.sqrt(3)
+TEAMS = 3
 
 
 def _up_triangle(cx, y0, n):
@@ -28,158 +27,294 @@ def _down_triangle(cx, y1, n):
     return [(cx + i, y1 - k) for k in range(n) for i in range(-k, k + 1)]
 
 
-def _fill(cells, fraction, rows, columns):
-    return [(x % columns, y % rows) for x, y in cells if random.random() < fraction]
-
-
 def _centroid(x, y):
     """Centroid of cell (x, y) in half-side units across and down (a row is sqrt(3) half-sides tall)."""
-    h = math.sqrt(3)
-    return x + 0.5, (y + (2 / 3 if (x + y) % 2 == 0 else 1 / 3)) * h
+    return x + 0.5, (y + (2 / 3 if (x + y) % 2 == 0 else 1 / 3)) * SQRT3
 
 
-def trillion_twocolor(rows, columns, seed=None):
+def _cell_of_centroid(u, v):
+    """The cell whose centroid is (u, v), for a point that is a centroid up to rounding."""
+    return round(u - 0.5), math.floor(v / SQRT3 + 1e-9)
+
+
+def _center_vertex(rows, columns, jitter=0):
     """
-    Two big triangles at random fill, team 1 pointing up on the left half and team 2 pointing down on the
-    right half, the triangular cut facing itself across the board.
+    A lattice vertex near the middle of the board, in half-side units: the vertices on row line y sit at
+    u = x + 0.5 with x + y even.
+    """
+    y = rows // 2 + (random.randint(-jitter, jitter) if jitter else 0)
+    x = columns // 2 + (random.randint(-jitter, jitter) if jitter else 0)
+    x += (x + y) % 2
+    return x + 0.5, y * SQRT3
+
+
+def _turned(cells, center, turns):
+    """Cells turned by 120 degrees times turns about the lattice vertex center (exact on the lattice)."""
+    a = 2 * math.pi * turns / 3
+    ca, sa = math.cos(a), math.sin(a)
+    u0, v0 = center
+    out = []
+    for x, y in cells:
+        u, v = _centroid(x, y)
+        du, dv = u - u0, v - v0
+        out.append(_cell_of_centroid(u0 + du * ca - dv * sa, v0 + du * sa + dv * ca))
+    return out
+
+
+def _third(columns):
+    """The column shift between teams on a moved map: a third of the board, kept even so cells keep pointing the same way."""
+    return (columns // 6) * 2
+
+
+def _urls(regions, fraction, rows, columns):
+    """
+    Fill each team's region at random, drop a later team's cell where regions overlap, and return the three
+    teams' URL strings.
+    """
+    taken = set()
+    teams = []
+    for region in regions:
+        cells = sorted({(x % columns, y % rows) for x, y in region if random.random() < fraction})
+        cells = [c for c in cells if c not in taken]
+        taken.update(cells)
+        teams.append(points_to_url(cells, rows, columns))
+    return tuple(teams)
+
+
+def _turned_regions(region, center):
+    return [list(region), _turned(region, center, 1), _turned(region, center, 2)]
+
+
+def _moved_regions(region, columns):
+    shift = _third(columns)
+    return [[(x + k * shift, y) for x, y in region] for k in range(TEAMS)]
+
+
+def _angle(du, dv):
+    """Degrees clockwise from straight up of the offset (du, dv), v pointing down."""
+    return math.degrees(math.atan2(du, -dv)) % 360
+
+
+def _region_near(center, reach, keep):
+    """Cells within reach half-sides of center (unwrapped coordinates) for which keep(x, y) holds."""
+    u0, v0 = center
+    y_lo, y_hi = math.floor((v0 - reach) / SQRT3) - 1, math.ceil((v0 + reach) / SQRT3) + 1
+    x_lo, x_hi = math.floor(u0 - reach) - 1, math.ceil(u0 + reach) + 1
+    return [(x, y) for y in range(y_lo, y_hi + 1) for x in range(x_lo, x_hi + 1) if keep(x, y)]
+
+
+def _in_hexagon(x, y, center, radius):
+    """True if cell (x, y)'s centroid lies in the regular hexagon of circumradius radius about center, corners up."""
+    u, v = _centroid(x, y)
+    du, dv = u - center[0], v - center[1]
+    r = math.hypot(du, dv)
+    local = math.radians(_angle(du, dv) % 60 - 30)
+    return r * math.cos(local) <= radius * SQRT3 / 2
+
+
+# ---------- maps turned about the middle of the board ----------
+
+def trillion_threecolor(rows, columns, seed=None):
+    """
+    Trillion cut: three big triangles around the middle of the board, each pointing at the center, at random fill.
     """
     if seed is not None:
         random.seed(seed)
-    n = random.randint(min(20, rows // 3), max(min(20, rows // 3), min(30, rows - 8)))
+    center = _center_vertex(rows, columns, jitter=2)
+    n = random.randint(max(6, rows // 4), max(7, rows // 3))
+    gap = random.randint(2, 5)
     fraction = random.uniform(0.40, 0.55)
-    half = columns // 2
-    y0 = random.randint(2, max(2, rows - n - 2))
-    cx1 = random.randint(n, max(n, half - n))
-    cx1 += (cx1 + y0) % 2
-    y1 = y0 + n - 1 + random.choice([-2, 0, 2])
-    cx2 = cx1 + half + random.choice([-3, -1, 1, 3])
-    cx2 += 1 - (cx2 + y1) % 2
-    team1 = _fill(_up_triangle(cx1, y0, n), fraction, rows, columns)
-    team2 = _fill(_down_triangle(cx2, y1, n), fraction, rows, columns)
-    return points_to_url(team1, rows, columns), points_to_url(team2, rows, columns)
+    # Team 1's triangle sits above the center and points down at it
+    xc = round(center[0] - 0.5)
+    y1 = math.floor(center[1] / SQRT3) - gap
+    cx = xc + (1 - (xc + y1) % 2)
+    region = _down_triangle(cx, y1, n)
+    return _urls(_turned_regions(region, center), fraction, rows, columns)
 
 
-def rose_twocolor(rows, columns, seed=None):
+def rose_threecolor(rows, columns, seed=None):
     """
-    A hexagonal rose cut: six big triangles around a lattice vertex near the middle of the board, the teams
-    taking alternate petals, each cell filled at random.
+    Rose cut: a hexagon of six big triangles around the middle of the board, each team taking two opposite petals,
+    at random fill.
     """
     if seed is not None:
         random.seed(seed)
-    radius = random.uniform(0.28, 0.40) * rows * math.sqrt(3)
+    center = _center_vertex(rows, columns, jitter=2)
+    radius = random.uniform(0.25, 0.38) * rows * SQRT3
     fraction = random.uniform(0.40, 0.55)
-    turn = random.randrange(2)
-    cx = columns // 2 + random.randint(-10, 10)
-    cy = rows // 2 + random.randint(-3, 3)
-    ux, uy = cx, cy * math.sqrt(3)
-    teams = ([], [])
-    for y in range(rows):
-        for x in range(columns):
-            u, v = _centroid(x, y)
-            du, dv = u - ux, v - uy
-            r = math.hypot(du, dv)
-            angle = math.atan2(dv, du) % (2 * math.pi)
-            sector = int(angle // (math.pi / 3)) % 6
-            # Distance to the hexagon's edge along this direction
-            local = angle - (sector + 0.5) * math.pi / 3
-            if r * math.cos(local) <= radius * math.sqrt(3) / 2 and random.random() < fraction:
-                teams[(sector + turn) % 2].append((x, y))
-    return points_to_url(teams[0], rows, columns), points_to_url(teams[1], rows, columns)
+
+    def keep(x, y):
+        u, v = _centroid(x, y)
+        sector = int(_angle(u - center[0], v - center[1]) // 60)
+        return sector in (0, 3) and _in_hexagon(x, y, center, radius)
+
+    region = _region_near(center, radius + 2, keep)
+    return _urls(_turned_regions(region, center), fraction, rows, columns)
 
 
-def baguette_twocolor(rows, columns, seed=None):
+def brilliant_threecolor(rows, columns, seed=None):
     """
-    Step cuts: two long bars per team at random fill, the teams' bars stacked in alternate rows of bars
-    across the middle of the board, with a random gap between them.
+    Brilliant cut: a ring around the middle of the board in three arcs with gaps between them, one arc per team,
+    at random fill.
     """
     if seed is not None:
         random.seed(seed)
+    center = _center_vertex(rows, columns, jitter=2)
+    r_out = random.uniform(0.30, 0.42) * rows * SQRT3
+    r_in = r_out - random.uniform(6, 12)
+    half_arc = random.uniform(40, 52)
     fraction = random.uniform(0.40, 0.55)
-    width = random.randint(columns // 3, columns // 2)
-    height = random.choice([4, 6])
-    gap = random.choice([2, 4, 6])
-    x0 = random.randint(0, columns - 1)
-    top = rows // 2 - 2 * height - (3 * gap) // 2
-    teams = ([], [])
-    for b in range(4):
-        y0 = top + b * (height + gap)
-        shift = random.randint(-8, 8)
-        cells = [(x0 + shift + i, y0 + j) for i in range(width) for j in range(height)]
-        teams[b % 2].extend(_fill(cells, fraction, rows, columns))
-    return points_to_url(teams[0], rows, columns), points_to_url(teams[1], rows, columns)
+
+    def keep(x, y):
+        u, v = _centroid(x, y)
+        du, dv = u - center[0], v - center[1]
+        a = _angle(du, dv)
+        return r_in <= math.hypot(du, dv) <= r_out and (a <= half_arc or a >= 360 - half_arc)
+
+    region = _region_near(center, r_out + 2, keep)
+    return _urls(_turned_regions(region, center), fraction, rows, columns)
 
 
-def oldmine_twocolor(rows, columns, seed=None):
+def marquise_threecolor(rows, columns, seed=None):
     """
-    Old mine cut: a scatter of small solid big triangles, each team's in its own half of the board, pointing
-    up or down at random.
+    Marquise cut: three pointed ovals spinning out from the middle of the board like a propeller, at random fill.
     """
     if seed is not None:
         random.seed(seed)
-    count = random.randint(10, 16)
-    half = columns // 2
-    teams = ([], [])
-    for team in range(2):
-        for _ in range(count):
-            n = random.randint(3, 6)
-            x = random.randint(team * half + 4, team * half + half - 4)
-            y = random.randint(n, rows - n - 1)
-            if random.random() < 0.5:
-                x += (x + y) % 2
-                cells = _up_triangle(x, y, n)
-            else:
-                x += 1 - (x + y) % 2
-                cells = _down_triangle(x, y, n)
-            teams[team].extend((cx % columns, cy % rows) for cx, cy in cells)
-    return points_to_url(sorted(set(teams[0])), rows, columns), points_to_url(sorted(set(teams[1]) - set(teams[0])), rows, columns)
+    center = _center_vertex(rows, columns, jitter=2)
+    inner = random.uniform(4, 8)
+    length = random.uniform(0.28, 0.40) * rows * SQRT3
+    width = random.uniform(5, 9)
+    fraction = random.uniform(0.40, 0.55)
+
+    def keep(x, y):
+        u, v = _centroid(x, y)
+        along = center[1] - v - inner
+        if not 0 <= along <= length:
+            return False
+        return abs(u - center[0]) <= width * math.sin(math.pi * along / length)
+
+    region = _region_near(center, inner + length + 2, keep)
+    return _urls(_turned_regions(region, center), fraction, rows, columns)
 
 
-# Diamond Cup name -> the Star map whose cells it reuses, or the function that draws it on the triangle lattice.
+# ---------- maps moved a third of the way across the board ----------
+
+def baguette_threecolor(rows, columns, seed=None):
+    """
+    Baguette cut: two long upright bars per team in its third of the board, at random fill.
+    """
+    if seed is not None:
+        random.seed(seed)
+    third = _third(columns)
+    width = random.randint(max(4, third // 7), max(5, third // 4))
+    height = random.randint(rows // 2, max(rows // 2, rows - 8))
+    gap = random.randint(width, max(width, third // 2 - width))
+    x0 = random.randint(0, max(0, third - 2 * width - gap))
+    y0 = random.randint(2, max(2, rows - height - 2))
+    fraction = random.uniform(0.40, 0.55)
+    region = [(x0 + dx + i, y0 + j) for dx in (0, width + gap) for i in range(width) for j in range(height)]
+    return _urls(_moved_regions(region, columns), fraction, rows, columns)
+
+
+def oldmine_threecolor(rows, columns, seed=None):
+    """
+    Old mine cut: a scatter of small triangles per team in its third of the board, each pointing up or down,
+    the same scatter for every team, nearly solid.
+    """
+    if seed is not None:
+        random.seed(seed)
+    third = _third(columns)
+    region = set()
+    for _ in range(random.randint(6, 10)):
+        n = random.randint(3, 6)
+        x = random.randint(4, max(4, third - 4))
+        y = random.randint(n, max(n, rows - n - 1))
+        if random.random() < 0.5:
+            x += (x + y) % 2
+            region.update(_up_triangle(x, y, n))
+        else:
+            x += 1 - (x + y) % 2
+            region.update(_down_triangle(x, y, n))
+    fraction = random.uniform(0.70, 0.90)
+    return _urls(_moved_regions(sorted(region), columns), fraction, rows, columns)
+
+
+def princess_threecolor(rows, columns, seed=None):
+    """
+    Princess cut: one square block per team in the middle of its third of the board, at random fill.
+    """
+    if seed is not None:
+        random.seed(seed)
+    third = _third(columns)
+    side = random.randint(max(8, third // 2), max(9, (2 * third) // 3))
+    height = min(rows - 4, round(side / SQRT3 * random.uniform(0.85, 1.15)))
+    x0 = (third - side) // 2 + random.randint(-3, 3)
+    y0 = (rows - height) // 2 + random.randint(-3, 3)
+    fraction = random.uniform(0.40, 0.55)
+    region = [(x0 + i, y0 + j) for i in range(side) for j in range(height)]
+    return _urls(_moved_regions(region, columns), fraction, rows, columns)
+
+
+def emerald_threecolor(rows, columns, seed=None):
+    """
+    Emerald cut: two nested rectangular rings per team in its third of the board, at random fill.
+    """
+    if seed is not None:
+        random.seed(seed)
+    third = _third(columns)
+    thick = random.randint(2, 3)
+    outer_w = random.randint(max(12, third // 2), max(13, third - 10))
+    outer_h = random.randint(max(10, rows // 3), max(11, rows - 12))
+    x0 = (third - outer_w) // 2
+    y0 = (rows - outer_h) // 2
+    fraction = random.uniform(0.45, 0.60)
+    region = set()
+    for inset in (0, 2 * thick + 2):
+        # A row is about 1.7 columns tall, so the sides take twice as many columns as the top and bottom take rows
+        w, h = outer_w - 4 * inset, outer_h - 2 * inset
+        if w < 4 * thick or h < 2 * thick:
+            continue
+        xa, ya = x0 + 2 * inset, y0 + inset
+        for i in range(w):
+            for j in range(h):
+                if i < 2 * thick or i >= w - 2 * thick or j < thick or j >= h - thick:
+                    region.add((xa + i, ya + j))
+    return _urls(_moved_regions(sorted(region), columns), fraction, rows, columns)
+
+
+def cushion_threecolor(rows, columns, seed=None):
+    """
+    Cushion cut: one hexagon per team in the middle of its third of the board, at random fill.
+    """
+    if seed is not None:
+        random.seed(seed)
+    third = _third(columns)
+    radius = random.uniform(0.25, 0.40) * min(third, rows * SQRT3)
+    fraction = random.uniform(0.40, 0.55)
+    y = rows // 2 + random.randint(-3, 3)
+    x = third // 2
+    x += (x + y) % 2
+    center = (x + 0.5, y * SQRT3)
+    region = _region_near(center, radius + 2, lambda cx, cy: _in_hexagon(cx, cy, center, radius))
+    return _urls(_moved_regions(region, columns), fraction, rows, columns)
+
+
+# Diamond Cup map name -> the function that draws it.
 DIAMOND_PATTERN_SOURCES = {
-    "brilliant": "dinnerplate",
-    "princess": "newyork",
-    "marquise": "flyingv1",
-    "pear": "flyingv2",
-    "oval": "gastank",
-    "emerald": "deadendterminal",
-    "cushion": "dessertplate",
-    "asscher": "squarestar",
-    "radiant": "rustytank",
-    "briolette": "twochoochoo",
-    "heart": "horsewithears",
-    "trillion": trillion_twocolor,
-    "rose": rose_twocolor,
-    "baguette": baguette_twocolor,
-    "oldmine": oldmine_twocolor,
+    "trillion": trillion_threecolor,
+    "rose": rose_threecolor,
+    "brilliant": brilliant_threecolor,
+    "marquise": marquise_threecolor,
+    "baguette": baguette_threecolor,
+    "oldmine": oldmine_threecolor,
+    "princess": princess_threecolor,
+    "emerald": emerald_threecolor,
+    "cushion": cushion_threecolor,
 }
 
 DIAMOND_PATTERNS = list(DIAMOND_PATTERN_SOURCES)
 
 
-def _cells(url):
-    return {(x, int(y)) for row in json.loads(url) for y, xs in row.items() for x in xs}
-
-
-def _live_cells_only(func):
-    """
-    Wrap a Star map function to return only the two teams' live cells (s1, s2). A cell listed for both
-    teams stays with team 1, as both game engines load it.
-    """
-    def g(rows, columns, seed=None):
-        s1, _b1, _c1, s2, _b2, _c2 = func(rows, columns, seed=seed)
-        both = _cells(s1) & _cells(s2)
-        if both:
-            s2 = points_to_url(sorted(_cells(s2) - both), rows, columns)
-        return s1, s2
-    return g
-
-
 def get_diamond_pattern_function_map():
-    # Star VIII's functions: Star VII's, then the original Star Cup's, which win a name clash
-    star_maps = {}
-    star_maps.update(get_star_vii_new_pattern_function_map())
-    star_maps.update(get_star_pattern_function_map())
-    return {
-        name: source if callable(source) else _live_cells_only(star_maps[source])
-        for name, source in DIAMOND_PATTERN_SOURCES.items()
-    }
+    return dict(DIAMOND_PATTERN_SOURCES)

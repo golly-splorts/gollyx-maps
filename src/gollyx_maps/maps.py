@@ -235,9 +235,9 @@ def get_hex_realization(cm, patternname, rows=None, columns=None, cell_size=None
 
 def get_diamond_realization(cm, patternname, rows=None, columns=None, cell_size=None, seed=None):
     """
-    Assemble Diamond Map: live cells only, on even numbers of rows and columns (triangles alternate up and
-    down along both, so both wraps need even counts). A version with no cells for a team is drawn again,
-    with seed + 1, seed + 2, ... when a seed is given, and so is one whose Star map function raises IndexError.
+    Assemble Diamond Map: three teams, live cells only, on even numbers of rows and columns (triangles alternate
+    up and down along both, so both wraps need even counts). A version with no cells for a team is drawn again,
+    with seed + 1, seed + 2, ... when a seed is given.
     """
     if rows is None and columns is None:
         rows = cm.default_rows
@@ -250,18 +250,16 @@ def get_diamond_realization(cm, patternname, rows=None, columns=None, cell_size=
 
     for attempt in range(HEX_DRAWS):
         draw_seed = None if seed is None else seed + attempt
-        try:
-            s1, s2 = render_map(cm, patternname, rows, columns, seed=draw_seed)
-        except IndexError:
-            continue
-        if s1 != "[]" and s2 != "[]":
+        s1, s2, s3 = render_map(cm, patternname, rows, columns, seed=draw_seed)
+        if "[]" not in (s1, s2, s3):
             break
     else:
-        raise GollyXMapsError(f"Diamond map {patternname} drew no version with both teams in {HEX_DRAWS} draws at {rows} x {columns}")
+        raise GollyXMapsError(f"Diamond map {patternname} drew no version with all three teams in {HEX_DRAWS} draws at {rows} x {columns}")
 
     mapdat["initialConditions1"] = s1
     mapdat["initialConditions2"] = s2
-    mapdat["url"] = f"?s1={s1}&s2={s2}"
+    mapdat["initialConditions3"] = s3
+    mapdat["url"] = f"?s1={s1}&s2={s2}&s3={s3}"
     mapdat["rows"] = rows
     mapdat["columns"] = columns
     mapdat["cellSize"] = cell_size if cell_size is not None else cm.default_cell_size
