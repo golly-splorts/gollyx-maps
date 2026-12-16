@@ -1,0 +1,56 @@
+[
+    {
+        "patternName": "trillion",
+        "mapName": "Trillion",
+        "mapDescription": "Three triangles around the middle, each pointing at the center",
+        "mapStartSeason": 0
+    },
+    {
+        "patternName": "rose",
+        "mapName": "Rose",
+        "mapDescription": "A hexagon of six petals, each team holding two opposite petals",
+        "mapStartSeason": 0
+    },
+    {
+        "patternName": "brilliant",
+        "mapName": "Brilliant",
+        "mapDescription": "A ring around the middle in three arcs",
+        "mapStartSeason": 0
+    },
+    {
+        "patternName": "marquise",
+        "mapName": "Marquise",
+        "mapDescription": "Three pointed ovals spinning out from the middle like a propeller",
+        "mapStartSeason": 0
+    },
+    {
+        "patternName": "baguette",
+        "mapName": "Baguette",
+        "mapDescription": "Two long upright bars per team, one team to each third of the board",
+        "mapStartSeason": 0
+    },
+    {
+        "patternName": "oldmine",
+        "mapName": "Old Mine",
+        "mapDescription": "A scatter of small triangles per team, one team to each third of the board",
+        "mapStartSeason": 0
+    },
+    {
+        "patternName": "princess",
+        "mapName": "Princess",
+        "mapDescription": "A square block per team, one team to each third of the board",
+        "mapStartSeason": 0
+    },
+    {
+        "patternName": "emerald",
+        "mapName": "Emerald",
+        "mapDescription": "Two nested rectangular rings per team, one team to each third of the board",
+        "mapStartSeason": 0
+    },
+    {
+        "patternName": "cushion",
+        "mapName": "Cushion",
+        "mapDescription": "A hexagon per team, one team to each third of the board",
+        "mapStartSeason": 0
+    }
+]

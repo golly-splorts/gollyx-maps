@@ -1,5 +1,10 @@
 gollyx-maps:
 
+Version 815:
+
+* Welcome to the Diamond Cup! The diamond league: 9 three-team maps for the triangle grid (Trillion, Rose, Brilliant, Marquise, Baguette, Old Mine, Princess, Emerald, Cushion), with a third team's cells in initialConditions3
+* Four Diamond maps turn the board 120 and 240 degrees for the second and third teams; the other five move it by a third of the board
+
 Version 814.1:
 
 * 0x00C0FFEE switches off the same random number of cells (5 to 10) on each team, which breaks the Hellmath pattern's six-fold symmetry and lets most games settle before the generation cap
